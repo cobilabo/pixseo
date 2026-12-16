@@ -11,6 +11,7 @@ import { cacheManager, revalidateArticle } from '@/lib/cache-manager';
 import { buildArticleUpdatePayload } from '@/lib/article-update-payload';
 import { rewriteArticleHtmlFields } from '@/lib/fix-internal-links-server';
 import { saveArticleImageAsWebp } from '@/lib/admin/article-image-storage';
+import { stripInlineFontSizesFromHtml } from '@/lib/strip-inline-font-sizes';
 import {
   ARTICLE_TOO_LARGE_MESSAGE,
   isFirestoreTooLargeError,
@@ -57,6 +58,12 @@ export async function PUT(request: Request, { params }: { params: { id: string }
     if (mediaIdForLinks) {
       const rewritten = await rewriteArticleHtmlFields(updateData, mediaIdForLinks);
       Object.assign(updateData, rewritten);
+    }
+
+    // ✂️ 本文のインライン style から font-size と Tailwind の --tw-* を取り除く
+    // （ブラウザ表示中のページからコピーした本文は --tw-* で数十万バイトに膨らむ）
+    if (typeof updateData.content === 'string') {
+      updateData.content = stripInlineFontSizesFromHtml(updateData.content);
     }
 
     // 🌐 日本語フィールドを保存（常に実行）

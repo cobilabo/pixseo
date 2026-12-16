@@ -1,5 +1,18 @@
 /**
- * Remove font-size from inline style attributes so article body uses theme CSS.
+ * インライン style から取り除くプロパティか。
+ * - font-size: 本文の文字サイズはテーマの CSS に任せる
+ * - --tw-*: Tailwind を使ったページを表示中のブラウザからコピーすると、
+ *   全要素に `--tw-translate-x: 0; --tw-rotate: 0; …` が 1 要素 1KB 前後付いてくる。
+ *   見た目には効かないのに、本文が数十万バイトに膨らみ、記事が
+ *   Firestore の上限（1MiB）を超えて保存できなくなる。
+ */
+function isStrippedInlineStyleProp(prop: string): boolean {
+  return prop === 'font-size' || prop.startsWith('--tw-');
+}
+
+/**
+ * Remove font-size and Tailwind custom properties (--tw-*) from inline style
+ * attributes so article body uses theme CSS.
  */
 export function stripFontSizeFromCssText(cssText: string): string {
   if (!cssText?.trim()) return '';
@@ -12,7 +25,7 @@ export function stripFontSizeFromCssText(cssText: string): string {
       const colon = rule.indexOf(':');
       if (colon === -1) return true;
       const prop = rule.slice(0, colon).trim().toLowerCase();
-      return prop !== 'font-size';
+      return !isStrippedInlineStyleProp(prop);
     })
     .join('; ')
     .trim();
