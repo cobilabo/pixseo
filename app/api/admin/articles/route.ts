@@ -15,6 +15,10 @@ import {
   isFirestoreTooLargeError,
   moveInlineImagesToStorage,
 } from '@/lib/admin/inline-data-images';
+import {
+  summarizeLargestFields,
+  updateArticleWithSizeFallback,
+} from '@/lib/admin/article-doc-size';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300; // 5分（翻訳処理のため）
@@ -135,7 +139,26 @@ export async function POST(request: NextRequest) {
     }
 
     // 📝 日本語版を即座に保存
-    const docRef = await adminDb.collection('articles').add(articleData);
+    // （1MiB を超えたときは content と同じ content_ja を外してやり直す）
+    let docRef: FirebaseFirestore.DocumentReference;
+    try {
+      docRef = await adminDb.collection('articles').add(articleData);
+    } catch (error) {
+      if (!isFirestoreTooLargeError(error)) throw error;
+      console.warn(
+        `[記事サイズ] 新規記事: 1MiB を超えたため保存できず。大きい項目: ${summarizeLargestFields(articleData)}`
+      );
+      if (
+        typeof articleData.content !== 'string' ||
+        articleData.content.trim() === '' ||
+        articleData.content_ja !== articleData.content
+      ) {
+        throw error;
+      }
+      delete articleData.content_ja;
+      docRef = await adminDb.collection('articles').add(articleData);
+      console.warn(`[記事サイズ] 新規記事 ${docRef.id}: content_ja を外して保存し直した`);
+    }
     // 🎯 想定読者を履歴に追加
     if (articleData.targetAudience && articleData.mediaId) {
       try {
@@ -204,7 +227,13 @@ export async function POST(request: NextRequest) {
             existing: null,
           });
           if (Object.keys(translationData).length > 0) {
-            await articleRef.update(translationData);
+            const latestDoc = await articleRef.get();
+            await updateArticleWithSizeFallback(
+              articleRef,
+              translationData,
+              latestDoc.exists ? latestDoc.data() : null,
+              `記事 ${docRef.id} の翻訳`
+            );
           }
 
           const finalArticle: Article = {

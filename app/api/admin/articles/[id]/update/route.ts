@@ -16,6 +16,7 @@ import {
   isFirestoreTooLargeError,
   moveInlineImagesToStorage,
 } from '@/lib/admin/inline-data-images';
+import { updateArticleWithSizeFallback } from '@/lib/admin/article-doc-size';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300; // 5分（翻訳処理のため）
@@ -95,7 +96,16 @@ export async function PUT(request: Request, { params }: { params: { id: string }
     }
 
     // 📝 日本語版を即座に保存
-    await articleRef.update(updateData);
+    // （1MiB を超えたときは content と同じ content_ja を消してやり直す）
+    const saveResult = await updateArticleWithSizeFallback(
+      articleRef,
+      updateData,
+      existingData,
+      `記事 ${id}`
+    );
+    if (saveResult.droppedContentJa) {
+      delete updateData.content_ja;
+    }
 
     // サーバーサイドメモリキャッシュと Vercel ISR キャッシュを即時無効化
     const articleSlug: string | undefined = updateData.slug || existingData?.slug;
@@ -193,7 +203,13 @@ export async function PUT(request: Request, { params }: { params: { id: string }
           });
 
           if (Object.keys(translationData).length > 0) {
-            await bgArticleRef.update(translationData);
+            const latestDoc = await bgArticleRef.get();
+            await updateArticleWithSizeFallback(
+              bgArticleRef,
+              translationData,
+              latestDoc.exists ? latestDoc.data() : null,
+              `記事 ${id} の翻訳`
+            );
           }
 
           const convertToDate = (value: any): Date => {
