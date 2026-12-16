@@ -35,8 +35,10 @@ export function stripFontSizeFromCssText(cssText: string): string {
 export function stripInlineFontSizesFromHtml(html: string): string {
   if (!html?.trim()) return html ?? '';
 
+  // 値に < > を含めない: 翻訳の分割などで閉じ引用符が欠けた壊れた style があると、
+  // 次のタグの引用符まで読み進めて間の本文やタグごと消してしまうため。
   return html.replace(
-    /\sstyle\s*=\s*(["'])([\s\S]*?)\1/gi,
+    /\sstyle\s*=\s*(["'])([^<>]*?)\1/gi,
     (match, quote: string, style: string) => {
       const cleaned = stripFontSizeFromCssText(style);
       if (!cleaned) return '';
