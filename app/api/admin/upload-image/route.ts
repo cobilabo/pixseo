@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/admin-auth';
 import { adminStorage } from '@/lib/firebase/admin';
-import sharp from 'sharp';
+import { saveArticleImageAsWebp } from '@/lib/admin/article-image-storage';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,35 +29,8 @@ export async function POST(request: Request) {
     const isImage = file.type.startsWith('image/');
 
     if (isImage) {
-      // sharpで画像情報を取得
-      const image = sharp(buffer);
-      const metadata = await image.metadata();
-      const width = metadata.width || 0;
-      const height = metadata.height || 0;
-
-      // 最大幅2000pxにリサイズ（アスペクト比維持）
-      const maxWidth = 2000;
-      const resizedImage = width > maxWidth 
-        ? image.resize(maxWidth, null, { withoutEnlargement: true })
-        : image;
-
-      // WebP形式に変換（品質80%）
-      const optimizedBuffer = await resizedImage
-        .webp({ quality: 80 })
-        .toBuffer();
-      
-      // WebP画像をアップロード
-      const fileName = `articles/${timestamp}_${randomString}.webp`;
-      const fileRef = bucket.file(fileName);
-      
-      await fileRef.save(optimizedBuffer, {
-        metadata: {
-          contentType: 'image/webp',
-        },
-      });
-      // 公開URLを生成
-      await fileRef.makePublic();
-      const publicUrl = `https://storage.googleapis.com/${bucket.name}/${fileName}`;
+      // 最大幅2000pxのWebPにしてアップロード
+      const publicUrl = await saveArticleImageAsWebp(buffer);
       return NextResponse.json({ url: publicUrl });
     } else {
       // 画像以外はそのままアップロード

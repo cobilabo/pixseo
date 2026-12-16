@@ -21,6 +21,7 @@ import { cleanWordPressHtml } from '@/lib/cleanWordPressHtml';
 import FAQManager from '@/components/admin/FAQManager';
 import { FAQItem } from '@/types/article';
 import { getJapanTodayYmd } from '@/lib/utils/date';
+import { ArticleSaveError, readArticleSaveError } from '@/lib/admin/article-save-error';
 
 function NewArticlePageContent() {
   const router = useRouter();
@@ -337,7 +338,8 @@ function NewArticlePageContent() {
       });
 
       if (!response.ok) {
-        throw new Error(`作成に失敗しました: ${response.status}`);
+        const saveError = await readArticleSaveError(response);
+        throw saveError ?? new Error(`作成に失敗しました: ${response.status}`);
       }
       
       console.log('[handleSubmit] 作成成功');
@@ -346,7 +348,7 @@ function NewArticlePageContent() {
       showSuccessAndRedirect('記事を作成しました', '/admin/articles');
     } catch (error) {
       console.error('Error:', error);
-      showError('記事の保存に失敗しました');
+      showError(error instanceof ArticleSaveError ? error.message : '記事の保存に失敗しました');
     } finally {
       setLoading(false);
     }

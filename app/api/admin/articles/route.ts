@@ -9,6 +9,12 @@ import {
 } from '@/lib/openai/article-translation';
 import { cacheManager, revalidateArticle } from '@/lib/cache-manager';
 import { rewriteArticleHtmlFields } from '@/lib/fix-internal-links-server';
+import { saveArticleImageAsWebp } from '@/lib/admin/article-image-storage';
+import {
+  ARTICLE_TOO_LARGE_MESSAGE,
+  isFirestoreTooLargeError,
+  moveInlineImagesToStorage,
+} from '@/lib/admin/inline-data-images';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300; // 5分（翻訳処理のため）
@@ -115,6 +121,17 @@ export async function POST(request: NextRequest) {
     // FAQsの日本語版を保存
     if (articleData.faqs && Array.isArray(articleData.faqs) && articleData.faqs.length > 0) {
       articleData.faqs_ja = articleData.faqs;
+    }
+
+    // 🖼️ 本文に埋め込まれた画像（base64）を Storage の URL に置き換える
+    // （Firestore は 1 ドキュメント 1MiB まで）
+    const inlineImages = await moveInlineImagesToStorage(articleData, null, (buffer) =>
+      saveArticleImageAsWebp(buffer)
+    );
+    if (inlineImages.replaced > 0 || inlineImages.failed > 0) {
+      console.log(
+        `[API] 記事作成: 埋め込み画像 ${inlineImages.replaced} 件を URL に置き換え（失敗 ${inlineImages.failed} 件）`
+      );
     }
 
     // 📝 日本語版を即座に保存
@@ -232,6 +249,12 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     console.error('[API] 記事作成エラー:', error);
+    if (isFirestoreTooLargeError(error)) {
+      return NextResponse.json(
+        { error: 'ARTICLE_TOO_LARGE', message: ARTICLE_TOO_LARGE_MESSAGE },
+        { status: 413 }
+      );
+    }
     return NextResponse.json(
       { 
         error: 'Failed to create article',
