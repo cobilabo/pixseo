@@ -1054,7 +1054,19 @@ export default function RichTextEditor({ value, onChange, placeholder }: RichTex
 
   const handlePaste = (e: ClipboardEvent<HTMLDivElement>) => {
     const html = e.clipboardData.getData('text/html');
-    if (!html?.trim()) return;
+    if (!html?.trim()) {
+      // スクショなど画像だけを貼り付けたとき、ブラウザ任せにすると画像データが
+      // base64 のまま本文に入り、記事が Firestore の上限（1MB）を超えて保存できなくなる。
+      // 画像はアップロードして URL で挿入する。
+      const imageFiles = Array.from(e.clipboardData.files || []).filter((file) =>
+        file.type.startsWith('image/')
+      );
+      if (imageFiles.length > 0) {
+        e.preventDefault();
+        void insertPastedImages(imageFiles);
+      }
+      return;
+    }
 
     e.preventDefault();
     const normalized = normalizePastedHtml(html);
@@ -1221,6 +1233,93 @@ export default function RichTextEditor({ value, onChange, placeholder }: RichTex
       selection.removeAllRanges();
       selection.addRange(range);
       handleInput();
+    }
+  };
+
+  /** 貼り付けられた画像をアップロードし、貼り付けた位置に挿入する */
+  const insertPastedImages = async (files: File[]) => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    if (!currentTenant) {
+      alert('サービスが選択されていません');
+      return;
+    }
+
+    // アップロード中にキャレットが動いても、貼り付けた位置に入れる
+    let range: Range | null = null;
+    const selection = window.getSelection();
+    if (selection && selection.rangeCount > 0) {
+      const current = selection.getRangeAt(0);
+      if (editor.contains(current.commonAncestorContainer)) {
+        range = current.cloneRange();
+        range.deleteContents();
+        range.collapse(true);
+      }
+    }
+
+    setUploadingImage(true);
+    try {
+      for (const file of files) {
+        const fileToUpload = await prepareImageForUpload(file);
+        const formData = new FormData();
+        formData.append('file', fileToUpload);
+
+        const response = await fetch('/api/admin/upload-image', {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'x-media-id': currentTenant.id,
+          },
+        });
+
+        if (!response.ok) {
+          alert(
+            response.status === 413
+              ? '画像ファイルが大きすぎます。4MB以下にしてから再度お試しください。'
+              : '貼り付けた画像のアップロードに失敗しました'
+          );
+          return;
+        }
+
+        const data = await response.json();
+        if (!editorRef.current) return;
+
+        const figure = document.createElement('figure');
+        figure.className = 'image-figure';
+        figure.style.margin = '1.5rem 0';
+        const img = document.createElement('img');
+        img.src = data.url;
+        img.alt = '';
+        img.setAttribute('draggable', 'false');
+        img.style.width = '100%';
+        img.style.height = 'auto';
+        img.style.borderRadius = '0.5rem';
+        figure.appendChild(img);
+
+        if (!range || !editorRef.current.contains(range.commonAncestorContainer)) {
+          range = document.createRange();
+          range.selectNodeContents(editorRef.current);
+          range.collapse(false);
+        }
+        range.insertNode(figure);
+        range.setStartAfter(figure);
+        range.setEndAfter(figure);
+        const sel = window.getSelection();
+        if (sel) {
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+        handleInput();
+      }
+    } catch (error) {
+      console.error('貼り付け画像のアップロードエラー:', error);
+      alert(
+        error instanceof Error && error.message
+          ? error.message
+          : '貼り付けた画像のアップロードに失敗しました'
+      );
+    } finally {
+      setUploadingImage(false);
     }
   };
 
