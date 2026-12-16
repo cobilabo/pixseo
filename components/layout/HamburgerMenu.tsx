@@ -8,6 +8,7 @@ import { MenuSettings, NavigationItem, ThemeLayoutId } from '@/types/theme';
 import { Lang } from '@/types/lang';
 import { t } from '@/lib/i18n/translations';
 import { getNavigationItemUrl } from '@/lib/navigation-url';
+import { withTrailingSlashHref } from '@/lib/internal-href';
 import LanguageSelector from '@/components/common/LanguageSelector';
 
 const getItemLabel = (item: NavigationItem, lang: Lang): string => {
@@ -126,7 +127,7 @@ export default function HamburgerMenu({ isOpen, onClose, menuSettings, menuBackg
                 <>
                   <li>
                     <Link
-                      href={`/${lang}`}
+                      href={`/${lang}/`}
                       onClick={onClose}
                       className="block text-lg font-medium hover:opacity-70 transition-opacity"
                     >
@@ -161,7 +162,7 @@ export default function HamburgerMenu({ isOpen, onClose, menuSettings, menuBackg
                 <>
                   <li>
                     <Link
-                      href={`/${lang}`}
+                      href={`/${lang}/`}
                       onClick={onClose}
                       className="block text-lg font-medium hover:opacity-70 transition-opacity"
                     >
@@ -170,7 +171,7 @@ export default function HamburgerMenu({ isOpen, onClose, menuSettings, menuBackg
                   </li>
                   <li>
                     <Link
-                      href={`/${lang}/articles`}
+                      href={`/${lang}/articles/`}
                       onClick={onClose}
                       className="block text-lg font-medium hover:opacity-70 transition-opacity"
                     >
@@ -179,7 +180,7 @@ export default function HamburgerMenu({ isOpen, onClose, menuSettings, menuBackg
                   </li>
                   <li>
                     <Link
-                      href={`/${lang}/search`}
+                      href={`/${lang}/search/`}
                       onClick={onClose}
                       className="block text-lg font-medium hover:opacity-70 transition-opacity"
                     >
@@ -194,7 +195,7 @@ export default function HamburgerMenu({ isOpen, onClose, menuSettings, menuBackg
                   {validCustomMenus.map((menu, index) => (
                     <li key={index}>
                       <Link
-                        href={menu.url}
+                        href={withTrailingSlashHref(menu.url)}
                         onClick={onClose}
                         className="block text-lg font-medium hover:opacity-70 transition-opacity"
                         target={menu.url.startsWith('http') ? '_blank' : undefined}

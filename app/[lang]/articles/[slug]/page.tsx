@@ -133,10 +133,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: `${article.metaTitle || article.title} | ${siteInfo.name}`,
     description,
-    robots: {
-      index: allowIndexing,
-      follow: allowIndexing,
-    },
+    // robots はここだけで出す（other にも書くと <meta name="robots"> が2つになる）
+    robots: allowIndexing
+      ? {
+          index: true,
+          follow: true,
+          'max-image-preview': 'large',
+          'max-snippet': -1,
+          'max-video-preview': -1,
+        }
+      : { index: false, follow: false },
     alternates: {
       canonical: canonicalUrl,
       languages: {
@@ -176,7 +182,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
     other: {
       // AI検索エンジン向けメタタグ
-      'robots': allowIndexing ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' : 'noindex, nofollow',
       'googlebot': allowIndexing ? 'index, follow' : 'noindex, nofollow',
       'bingbot': allowIndexing ? 'index, follow' : 'noindex, nofollow',
       // AI向け特別タグ

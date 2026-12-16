@@ -1,4 +1,3 @@
-import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { headers } from 'next/headers';
 import Image from 'next/image';
@@ -36,6 +35,7 @@ import SidebarBanners from '@/components/common/SidebarBanners';
 import SidebarRenderer from '@/components/common/SidebarRenderer';
 import SearchWidget from '@/components/search/SearchWidget';
 import { resolveFeaturedTags } from '@/lib/search/featured-tags';
+import { legacyCategoryOrNotFound } from '@/lib/legacy-not-found';
 
 // ISR: 30分ごとに再生成（記事更新時は revalidatePath で即時反映）
 export const revalidate = 1800;
@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   ]);
   
   if (!rawCategory) {
-    notFound();
+    return legacyCategoryOrNotFound(lang, params.slug, mediaId);
   }
 
   const categoryArticles = await getArticlesServer({
@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     mediaId: mediaId || undefined,
   });
   if (categoryArticles.length === 0) {
-    notFound();
+    return legacyCategoryOrNotFound(lang, params.slug, mediaId);
   }
 
   const category = localizeCategory(rawCategory, lang);
@@ -113,7 +113,7 @@ export default async function CategoryPage({ params }: PageProps) {
   ]);
 
   if (!rawCategory) {
-    notFound();
+    return legacyCategoryOrNotFound(lang, params.slug, mediaId);
   }
 
   const categoryArticlesCheck = await getArticlesServer({
@@ -122,7 +122,7 @@ export default async function CategoryPage({ params }: PageProps) {
     mediaId: mediaId || undefined,
   });
   if (categoryArticlesCheck.length === 0) {
-    notFound();
+    return legacyCategoryOrNotFound(lang, params.slug, mediaId);
   }
 
   const category = localizeCategory(rawCategory, lang);

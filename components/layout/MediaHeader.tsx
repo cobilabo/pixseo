@@ -185,7 +185,7 @@ export default function MediaHeader({
                   )}
 
                   <Link
-                    href={`/${lang}/search`}
+                    href={`/${lang}/search/`}
                     className="w-8 h-8 flex items-center justify-center rounded-full bg-black hover:opacity-80 transition-opacity"
                     aria-label={t('nav.search', lang)}
                   >
@@ -300,7 +300,7 @@ export default function MediaHeader({
                 </div>
 
                 <a
-                  href={`/${lang}/home`}
+                  href={`/${lang}/`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-4 py-1 text-xs font-semibold rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors whitespace-nowrap"

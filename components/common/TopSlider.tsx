@@ -123,7 +123,7 @@ export default function TopSlider({ articles, lang, columnCount = 3, autoplay = 
                 style={{ width: `calc(${cardWidthPercent}% - ${gapPx * (effectiveCols - 1) / effectiveCols}px)` }}
               >
                 <Link
-                  href={`/${lang}/articles/${article.slug}`}
+                  href={`/${lang}/articles/${article.slug}/`}
                   className="block group rounded-2xl bg-white overflow-hidden transition-shadow"
                   style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06)' }}
                 >

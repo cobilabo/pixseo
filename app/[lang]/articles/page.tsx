@@ -268,7 +268,7 @@ export default async function ArticlesPage({ params, searchParams }: PageProps) 
                       {/* 前へボタン */}
                       {currentPage > 1 && (
                         <Link
-                          href={`/${lang}/articles?page=${currentPage - 1}`}
+                          href={`/${lang}/articles/?page=${currentPage - 1}`}
                           className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                         >
                           ← {t('pagination.previous', lang)}
@@ -287,7 +287,7 @@ export default async function ArticlesPage({ params, searchParams }: PageProps) 
                             return (
                               <Link
                                 key={pageNum}
-                                href={`/${lang}/articles?page=${pageNum}`}
+                                href={`/${lang}/articles/?page=${pageNum}`}
                                 className={`px-4 py-2 rounded-lg transition-colors ${
                                   pageNum === currentPage
                                     ? 'bg-blue-600 text-white font-semibold'
@@ -310,7 +310,7 @@ export default async function ArticlesPage({ params, searchParams }: PageProps) 
                       {/* 次へボタン */}
                       {currentPage < totalPages && (
                         <Link
-                          href={`/${lang}/articles?page=${currentPage + 1}`}
+                          href={`/${lang}/articles/?page=${currentPage + 1}`}
                           className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                         >
                           {t('pagination.next', lang)} →

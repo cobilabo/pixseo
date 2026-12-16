@@ -32,7 +32,7 @@ export default function SidebarCategories({ categories, lang = 'ja' }: SidebarCa
           return (
             <li key={category.id}>
               <Link
-                href={`/${lang}/categories/${category.slug}`}
+                href={`/${lang}/categories/${category.slug}/`}
                 className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-gray-50 transition-colors group"
               >
                 <span 

@@ -1,4 +1,3 @@
-import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { headers } from 'next/headers';
 import Image from 'next/image';
@@ -35,6 +34,7 @@ import SidebarBanners from '@/components/common/SidebarBanners';
 import SidebarRenderer from '@/components/common/SidebarRenderer';
 import SearchWidget from '@/components/search/SearchWidget';
 import { resolveFeaturedTags } from '@/lib/search/featured-tags';
+import { legacyTagOrNotFound } from '@/lib/legacy-not-found';
 
 // ISR: 30分ごとに再生成（記事更新時は revalidatePath で即時反映）
 export const revalidate = 1800;
@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   ]);
   
   if (!rawTag) {
-    notFound();
+    return legacyTagOrNotFound(lang, params.slug, mediaId);
   }
 
   const taggedArticles = await getArticlesServer({
@@ -63,7 +63,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     mediaId: mediaId || undefined,
   });
   if (taggedArticles.length === 0) {
-    notFound();
+    return legacyTagOrNotFound(lang, params.slug, mediaId);
   }
 
   const tag = localizeTag(rawTag, lang);
@@ -104,7 +104,7 @@ export default async function TagPage({ params }: PageProps) {
     getMediaIdFromHost(),
   ]);
 
-  if (!rawTag) notFound();
+  if (!rawTag) return legacyTagOrNotFound(lang, params.slug, mediaId);
 
   const taggedArticlesCheck = await getArticlesServer({
     tagId: rawTag.id,
@@ -112,7 +112,7 @@ export default async function TagPage({ params }: PageProps) {
     mediaId: mediaId || undefined,
   });
   if (taggedArticlesCheck.length === 0) {
-    notFound();
+    return legacyTagOrNotFound(lang, params.slug, mediaId);
   }
 
   const tag = localizeTag(rawTag, lang);

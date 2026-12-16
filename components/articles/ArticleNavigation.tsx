@@ -33,7 +33,7 @@ export default function ArticleNavigation({
         <div>
           {nextArticle ? (
             <Link
-              href={`/${lang}/articles/${nextArticle.slug}`}
+              href={`/${lang}/articles/${nextArticle.slug}/`}
               className="block group bg-white rounded-lg shadow-md hover:shadow-lg transition-all p-5"
             >
               <div className="flex items-center text-sm text-gray-600 mb-3">
@@ -112,7 +112,7 @@ export default function ArticleNavigation({
         <div>
           {previousArticle ? (
             <Link
-              href={`/${lang}/articles/${previousArticle.slug}`}
+              href={`/${lang}/articles/${previousArticle.slug}/`}
               className="block group bg-white rounded-lg shadow-md hover:shadow-lg transition-all p-5"
             >
               <div className="flex items-center justify-end text-sm text-gray-600 mb-3">

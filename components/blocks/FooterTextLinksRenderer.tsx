@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { FooterTextLinkSection } from '@/types/theme';
 import { Lang } from '@/types/lang';
+import { withTrailingSlashHref } from '@/lib/internal-href';
 
 interface FooterTextLinksRendererProps {
   sections: FooterTextLinkSection[];
@@ -92,7 +93,7 @@ function LinkSection({ section, lang = 'ja', isLast = false }: { section: Footer
             // 内部リンクの場合は言語パスを追加
             const href = link.url.startsWith('http') || link.url.startsWith('https')
               ? link.url
-              : `/${lang}${link.url}`;
+              : withTrailingSlashHref(`/${lang}${link.url}`);
             
             return (
               <li key={index}>

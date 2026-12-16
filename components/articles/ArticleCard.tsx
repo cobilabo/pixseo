@@ -13,7 +13,7 @@ interface ArticleCardProps {
 export default function ArticleCard({ article, lang = 'ja' }: ArticleCardProps) {
   return (
     <Link
-      href={`/${lang}/articles/${article.slug}`}
+      href={`/${lang}/articles/${article.slug}/`}
       className="block bg-white rounded-lg shadow-md hover:shadow-xl transition-shadow overflow-hidden"
     >
       {article.featuredImage && (

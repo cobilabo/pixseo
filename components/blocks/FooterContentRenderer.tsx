@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { FooterContent } from '@/types/theme';
 import { Lang } from '@/types/lang';
+import { withTrailingSlashHref } from '@/lib/internal-href';
 
 interface FooterContentRendererProps {
   contents: FooterContent[];
@@ -90,7 +91,7 @@ function ContentItem({ content, lang = 'ja' }: { content: FooterContent; lang?: 
     // 内部リンクの場合は言語パスを追加
     const href = content.linkUrl.startsWith('http') || content.linkUrl.startsWith('https')
       ? content.linkUrl
-      : `/${lang}${content.linkUrl}`;
+      : withTrailingSlashHref(`/${lang}${content.linkUrl}`);
     
     return (
       <Link

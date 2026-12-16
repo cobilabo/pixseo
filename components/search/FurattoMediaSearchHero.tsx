@@ -125,7 +125,7 @@ export default function FurattoMediaSearchHero({
               {visibleCategories.map((cat) => (
                 <Link
                   key={cat.id}
-                  href={`/${lang}/categories/${cat.slug}`}
+                  href={`/${lang}/categories/${cat.slug}/`}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/85 backdrop-blur-sm text-sm font-medium text-gray-700 shadow-sm hover:bg-white hover:shadow-md hover:-translate-y-0.5 transition-all"
                 >
                   <svg className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

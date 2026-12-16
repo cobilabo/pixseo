@@ -62,7 +62,7 @@ export default function Breadcrumbs({ article, category, lang = 'ja', siteOrigin
         <ol className="flex items-center space-x-2 text-sm text-gray-600 overflow-x-auto whitespace-nowrap scrollbar-hide">
           <li>
             <Link 
-              href={`/${lang}`}
+              href={`/${lang}/`}
               className="hover:text-blue-600 transition-colors flex items-center"
             >
               <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 24 24">
@@ -80,7 +80,7 @@ export default function Breadcrumbs({ article, category, lang = 'ja', siteOrigin
 
           <li>
             <Link 
-              href={`/${lang}/articles`}
+              href={`/${lang}/articles/`}
               className="hover:text-blue-600 transition-colors"
             >
               {t('nav.articles', lang)}
@@ -97,7 +97,7 @@ export default function Breadcrumbs({ article, category, lang = 'ja', siteOrigin
 
               <li>
                 <Link 
-                  href={`/${lang}/categories/${category.slug}`}
+                  href={`/${lang}/categories/${category.slug}/`}
                   className="hover:text-blue-600 transition-colors"
                 >
                   {category.name}

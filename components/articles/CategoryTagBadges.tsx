@@ -19,7 +19,7 @@ export default function CategoryTagBadges({ categories, tags, lang = 'ja' }: Cat
       {categories.map((category) => (
         <Link
           key={category.id}
-          href={`/${lang}/categories/${category.slug}`}
+          href={`/${lang}/categories/${category.slug}/`}
           className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium transition-colors"
           style={{ 
             backgroundColor: 'color-mix(in srgb, var(--primary-color, #3b82f6) 15%, white)',
@@ -37,7 +37,7 @@ export default function CategoryTagBadges({ categories, tags, lang = 'ja' }: Cat
       {tags.map((tag) => (
         <Link
           key={tag.id}
-          href={`/${lang}/tags/${tag.slug}`}
+          href={`/${lang}/tags/${tag.slug}/`}
           className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
         >
           <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">

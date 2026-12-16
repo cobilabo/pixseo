@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { DEFAULT_LANG, isValidLang } from '@/types/lang';
-import { ARTICLE_SLUG_REDIRECTS } from '@/lib/wp-slug-redirects';
+import { ARTICLE_SLUG_REDIRECTS, WP_PAGE_REDIRECTS } from '@/lib/wp-slug-redirects';
 import { resolveAyumiSitePath, type InternalLinkContext } from '@/lib/fix-internal-links';
 
 // 認証情報のキャッシュ（メモリ内、サーバーリスタートでクリア）
@@ -218,27 +218,6 @@ export async function middleware(request: NextRequest) {
   return NextResponse.redirect(url, { status: 301 });
 }
 
-/**
- * WordPress固定ページのリダイレクトマッピング
- * key: WordPress側のパス（先頭・末尾スラッシュなし）
- * value: 新サイトのスラッグ（空文字の場合はホームへリダイレクト）
- */
-const WP_PAGE_REDIRECTS: Record<string, string> = {
-  'recruitment-information/occupation': 'recruitment-occupation',
-  'recruitment-information/seeking-person': 'recruitment-seeking-person',
-  'recruitment-information/organizational-culture': 'recruitment-organizational-culture',
-  'service-lp': 'service',
-  'verified-locations': 'verified-locations-map',
-  'barrier-free-how-to-take-photos': '',
-  'customer-service-guidebook': 'service',
-  'challenger': 'media',
-  'list': 'media',
-  'ayumi-info': '',
-  'web-writer-introduction': 'media',
-  'adviser': '',
-  'barrierfree-fand-explanation': '',
-};
-
 const LINK_CTX: InternalLinkContext = {
   defaultLang: DEFAULT_LANG,
   articleSlugs: new Set<string>(),
@@ -339,9 +318,9 @@ function handleWordPressRedirect(pathname: string): string | null {
     }
   }
 
-  // 記事フィード: /YYYY/MM/DD/slug/feed/ → 記事ページへ
+  // 記事フィード・埋め込み・AMP: /YYYY/MM/DD/slug/(feed|embed|amp)/ → 記事ページへ
   const articleFeedMatch = pathname.match(
-    /^\/(\d{4})\/(\d{2})\/(\d{2})\/([^/]+)\/feed\/?$/
+    /^\/(\d{4})\/(\d{2})\/(\d{2})\/([^/]+)\/(?:feed|embed|amp)\/?$/
   );
   if (articleFeedMatch) {
     const slug = articleFeedMatch[4];
@@ -355,6 +334,14 @@ function handleWordPressRedirect(pathname: string): string | null {
     const slug = articleMatch[4];
     const targetSlug = resolveArticleSlugRedirect(slug);
     return `/${DEFAULT_LANG}/articles/${targetSlug}`;
+  }
+
+  // 日付アーカイブ: /YYYY/, /YYYY/MM/, /YYYY/MM/DD/（言語付き・ページ送りも）→ 記事一覧
+  const dateArchiveMatch = pathname.match(
+    /^\/(?:(ja|en|zh|ko)\/)?\d{4}(?:\/\d{2}(?:\/\d{2})?)?(?:\/page\/\d+)?\/?$/
+  );
+  if (dateArchiveMatch) {
+    return `/${dateArchiveMatch[1] || DEFAULT_LANG}/articles`;
   }
 
   // 言語なし旧記事: /articles/slug/ → /ja/articles/slug
@@ -436,8 +423,8 @@ function handleWordPressRedirect(pathname: string): string | null {
     return `/${DEFAULT_LANG}`;
   }
   
-  // フィード: /feed/, /rss/ → トップへ
-  if (/^\/(feed|rss)\/?$/.test(pathname)) {
+  // フィード: /feed/, /rss/, /comments/feed/ → トップへ
+  if (/^\/(?:comments\/)?(feed|rss)\/?$/.test(pathname)) {
     return `/${DEFAULT_LANG}`;
   }
   

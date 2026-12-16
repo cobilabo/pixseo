@@ -72,7 +72,7 @@ export default function FurattoFooter({
             <ul className="space-y-2">
               {visibleCategories.map(cat => (
                 <li key={cat.id}>
-                  <a href={`/${lang}/categories/${cat.slug}`} className="text-sm text-gray-300 hover:text-white transition-colors">
+                  <a href={`/${lang}/categories/${cat.slug}/`} className="text-sm text-gray-300 hover:text-white transition-colors">
                     {cat.name}
                   </a>
                 </li>

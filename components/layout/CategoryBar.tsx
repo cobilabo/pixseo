@@ -156,7 +156,7 @@ export default function CategoryBar({ categories, excludeCategoryId, variant = '
             {filteredCategories.map((category) => (
               <Link
                 key={category.id}
-                href={`/${lang}/categories/${category.slug}`}
+                href={`/${lang}/categories/${category.slug}/`}
                 className="relative flex-1 min-w-[150px] group overflow-hidden"
                 style={{ height: itemHeight }}
               >

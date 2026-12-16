@@ -41,6 +41,7 @@ import SidebarCustomHtml from '@/components/common/SidebarCustomHtml';
 import SidebarRenderer from '@/components/common/SidebarRenderer';
 import { getPublicRecaptchaConfig } from '@/lib/recaptcha';
 import { getSiteOrigin } from '@/lib/site-url';
+import { legacyPageOrNotFound } from '@/lib/legacy-not-found';
 
 interface PageProps {
   params: {
@@ -65,7 +66,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     getSiteInfo(mediaId),
   ]);
   if (!rawPage) {
-    notFound();
+    return legacyPageOrNotFound(lang, params.slug);
   }
 
   const page = localizePage(rawPage, lang);
@@ -138,7 +139,7 @@ export default async function FixedPage({ params }: PageProps) {
     getApprovedPopularKeywordsServer(mediaId, 0, 50),
   ]);
   if (!rawPage) {
-    notFound();
+    return legacyPageOrNotFound(lang, params.slug);
   }
 
   const page = localizePage(rawPage, lang);

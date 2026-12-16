@@ -68,7 +68,7 @@ export default function AuthorProfile({ writer, lang = 'ja' }: AuthorProfileProp
           </p>
         )}
         <Link
-          href={`/${lang}/writers/${writer.id}`}
+          href={`/${lang}/writers/${writer.id}/`}
           className="block w-full py-2 px-4 rounded-full font-medium text-sm text-center transition-colors"
           style={{
             border: '2px solid var(--border-color, #e5e7eb)',

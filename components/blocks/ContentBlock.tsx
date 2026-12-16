@@ -296,7 +296,7 @@ export default async function ContentBlock({ block, showPanel = true, isMobile =
             
             {/* VIEW MORE ボタン */}
             <Link 
-              href={`/${lang}/writers/${writer.id}`}
+              href={`/${lang}/writers/${writer.id}/`}
               className="px-6 py-2 rounded-full font-medium text-sm transition-opacity hover:opacity-80"
               style={{ 
                 color: buttonTextColor,

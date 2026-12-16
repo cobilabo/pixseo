@@ -28,7 +28,7 @@ function SidebarArticleCard({
 
   return (
     <Link
-      href={`/${lang}/articles/${article.slug}`}
+      href={`/${lang}/articles/${article.slug}/`}
       className="block bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow overflow-hidden"
     >
       {article.featuredImage ? (
